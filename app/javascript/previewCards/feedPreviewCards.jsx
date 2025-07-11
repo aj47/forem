@@ -1,5 +1,6 @@
 import { h, render } from 'preact';
 import { UserMetadata } from '../profilePreviewCards/UserMetadata';
+import { MinimalArticlePreviewCard } from '../articlePreviewCards/MinimalArticlePreviewCard';
 import { createRootFragment } from '../shared/preact/preact-root-fragment';
 import {
   initializeDropdown,
@@ -8,6 +9,7 @@ import {
 import { request } from '@utilities/http/request';
 
 const cachedAuthorMetadata = {};
+const cachedArticlePreview = {};
 
 async function populateMissingMetadata(metadataPlaceholder) {
   const { authorId, fetched } = metadataPlaceholder.dataset;
@@ -47,6 +49,7 @@ function renderMetadata(metadata, placeholder) {
 function checkForPreviewCardDetails(event) {
   const { target } = event;
 
+  // Author profile preview logic
   if (target.classList.contains('profile-preview-card__trigger')) {
     const metadataPlaceholder = target.parentElement.getElementsByClassName(
       'author-preview-metadata-container',
@@ -55,6 +58,19 @@ function checkForPreviewCardDetails(event) {
     if (metadataPlaceholder) {
       // User is within one of the story cards - and the metadata has not been fetched yet
       populateMissingMetadata(metadataPlaceholder);
+    }
+  }
+
+  // Article preview logic
+  if (target.classList.contains('article-preview-card__trigger')) {
+    const previewCardContent = target.parentElement.querySelector('.article-preview-card__content');
+    if (previewCardContent && !previewCardContent.dataset.fetched) {
+      previewCardContent.dataset.fetched = 'true';
+      // Optionally, fetch more data here if needed (currently, previewHtml is passed in props)
+      // If you want to fetch, you could do:
+      // const articleId = ...
+      // fetch(`/article_preview_cards/${articleId}`)...
+      // For now, just show the card (handled by dropdown logic)
     }
   }
 }
@@ -67,12 +83,31 @@ export function listenForHoveredOrFocusedStoryCards() {
 }
 
 export function initializeFeedPreviewCards() {
-  // Select all preview card triggers that haven't already been initialized
-  const allPreviewCardTriggers = document.querySelectorAll(
+  // Author preview triggers
+  const allProfilePreviewTriggers = document.querySelectorAll(
     'button[id^=story-author-preview-trigger]:not([data-initialized])',
   );
+  for (const previewTrigger of allProfilePreviewTriggers) {
+    const dropdownContentId = previewTrigger.getAttribute('aria-controls');
+    const dropdownElement = document.getElementById(dropdownContentId);
 
-  for (const previewTrigger of allPreviewCardTriggers) {
+    if (dropdownElement) {
+      initializeDropdown({
+        triggerElementId: previewTrigger.id,
+        dropdownContentId,
+        onOpen: () => dropdownElement?.classList.add('showing'),
+        onClose: () => dropdownElement?.classList.remove('showing'),
+      });
+
+      previewTrigger.dataset.initialized = true;
+    }
+  }
+
+  // Article preview triggers
+  const allArticlePreviewTriggers = document.querySelectorAll(
+    'button[id^=story-article-preview-trigger]:not([data-initialized])',
+  );
+  for (const previewTrigger of allArticlePreviewTriggers) {
     const dropdownContentId = previewTrigger.getAttribute('aria-controls');
     const dropdownElement = document.getElementById(dropdownContentId);
 
