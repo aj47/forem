@@ -89,6 +89,29 @@ export function initializeFeedPreviewCards() {
   }
 }
 
+export function initializeArticlePreviewCards() {
+  // Select all article preview card triggers that haven't already been initialized
+  const allPreviewCardTriggers = document.querySelectorAll(
+    'button[id^=article-preview-trigger]:not([data-initialized])',
+  );
+
+  for (const previewTrigger of allPreviewCardTriggers) {
+    const dropdownContentId = previewTrigger.getAttribute('aria-controls');
+    const dropdownElement = document.getElementById(dropdownContentId);
+
+    if (dropdownElement) {
+      initializeDropdown({
+        triggerElementId: previewTrigger.id,
+        dropdownContentId,
+        onOpen: () => dropdownElement?.classList.add('showing'),
+        onClose: () => dropdownElement?.classList.remove('showing'),
+      });
+
+      previewTrigger.dataset.initialized = true;
+    }
+  }
+}
+
 const observer = new MutationObserver((mutationsList) => {
   mutationsList.forEach((mutation) => {
     if (mutation.type === 'childList') {
@@ -102,6 +125,7 @@ if (document.getElementById('index-container')) {
     childList: true,
     subtree: true,
   });
+  initializeArticlePreviewCards();
 }
 
 // Preview card dropdowns reposition on scroll

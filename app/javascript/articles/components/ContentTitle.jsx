@@ -1,23 +1,21 @@
 import { h } from 'preact';
 import { articlePropTypes } from '../../common-prop-types';
+import { MinimalArticlePreviewCard } from './MinimalArticlePreviewCard';
 
 export const ContentTitle = ({ article }) => (
   <h3 className={`crayons-story__title crayons-story__title-${article.type_of}`}>
-    <a href={article.url} id={`article-link-${article.id}`}>
-      {article.class_name === 'PodcastEpisode' && (
-        <span className="crayons-story__flare-tag">podcast</span>
-      )}
-      {article.class_name === 'User' && (
-        <span
-          className="crayons-story__flare-tag"
-          style={{ background: '#5874d9', color: 'white' }}
-        >
-          person
-        </span>
-      )}
-      {/* eslint-disable-next-line react/no-danger */}
-      {article.title === '[Boost]' ? <span class='crayons-story__innertitle-boost'>Boosted by <a href={`/${article.user.username}`}>{article.user.name}</a></span> : <span dangerouslySetInnerHTML={{ __html: filterXSS(article.title) }} />}
-    </a>
+    <MinimalArticlePreviewCard
+      triggerId={`article-preview-trigger-${article.id}`}
+      contentId={`article-preview-content-${article.id}`}
+      articleUrl={article.url}
+      title={article.title}
+      coverImage={article.main_image || article.cover_image}
+      tags={article.tag_list || []}
+      snippet={article.body_preview || (article.description && article.description.substring(0, 120))}
+      authorName={article.user?.name}
+      authorUsername={article.user?.username}
+      authorProfileImage={article.user?.profile_image_90}
+    />
   </h3>
 );
 

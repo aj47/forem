@@ -10,3 +10,4 @@ export * from './SaveButton';
 export * from './SearchSnippet';
 export * from './TagList';
 export * from './Video';
+export { MinimalArticlePreviewCard } from './MinimalArticlePreviewCard';

@@ -1,6 +1,7 @@
 import('../previewCards/feedPreviewCards').then(
-  ({ initializeFeedPreviewCards, listenForHoveredOrFocusedStoryCards }) => {
+  ({ initializeFeedPreviewCards, listenForHoveredOrFocusedStoryCards, initializeArticlePreviewCards }) => {
     initializeFeedPreviewCards();
     listenForHoveredOrFocusedStoryCards();
+    initializeArticlePreviewCards();
   },
 );
