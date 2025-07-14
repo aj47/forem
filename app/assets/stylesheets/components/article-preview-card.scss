@@ -1,0 +1,83 @@
+.article-preview-card {
+  --dropdown-hover-delay: 590ms;
+  --dropdown-transition: 300ms;
+
+  &__trigger {
+    font-family: inherit;
+    display: block;
+    width: 100%;
+    text-align: left;
+    border: none;
+    background: none;
+    cursor: pointer;
+    
+    &:hover {
+      color: var(--link-color-hover);
+    }
+  }
+
+  &__content.crayons-dropdown {
+    transition: border, border-top;
+    transition-duration: var(--dropdown-transition);
+    color: var(--base-100);
+    padding-top: 0;
+    left: 0;
+    font-size: var(--fs-base);
+    font-weight: var(--fw-normal);
+    min-width: 320px;
+    max-width: 400px;
+
+    // overflow-wrap: anywhere isn't supported in Safari, in which case this fallback applies
+    overflow-wrap: break-word;
+    overflow-wrap: anywhere;
+  }
+
+  &__content.crayons-dropdown:hover {
+    display: block;
+    animation: articleHoverAppear var(--dropdown-hover-delay);
+
+    &.showing {
+      animation: none;
+    }
+  }
+
+  &__trigger:hover + .article-preview-card__content.crayons-dropdown {
+    display: block;
+    animation: articleHoverAppear var(--dropdown-hover-delay);
+
+    &.showing {
+      animation: none;
+    }
+  }
+
+  @keyframes articleHoverAppear {
+    0% {
+      opacity: var(--opacity-0);
+      pointer-events: none;
+    }
+
+    99% {
+      opacity: var(--opacity-0);
+      pointer-events: none;
+    }
+
+    100% {
+      opacity: var(--opacity-100);
+      pointer-events: unset;
+    }
+  }
+
+  .article-preview-image img {
+    border-radius: var(--radius);
+  }
+
+  .article-preview-metadata {
+    font-size: var(--fs-xs);
+    color: var(--base-60);
+  }
+
+  .article-preview-actions {
+    border-top: 1px solid var(--base-10);
+    padding-top: var(--su-3);
+  }
+}

@@ -108,11 +108,83 @@
     </div>
 
     <div class="crayons-story__indention">
-      <h2 class="crayons-story__title">
-        <a href="<%= URL.article(story) %>" data-preload-image="<%= cloud_cover_url(story.main_image) %>" id="article-link-<%= story.id %>">
-          <%= story.title %>
-        </a>
-      </h2>
+      <div class="article-preview-card relative">
+        <h2 class="crayons-story__title">
+          <button id="story-article-preview-trigger-<%= story.id %>" 
+                  aria-controls="story-article-preview-content-<%= story.id %>" 
+                  class="article-preview-card__trigger crayons-btn crayons-btn--ghost w-100 text-left p-0"
+                  style="font-size: inherit; font-weight: inherit; line-height: inherit; color: inherit;">
+            <%= story.title %>
+          </button>
+        </h2>
+        
+        <div id="story-article-preview-content-<%= story.id %>"
+             class="article-preview-card__content crayons-dropdown branded-7 p-4"
+             style="border-top-color: var(--card-color);"
+             data-repositioning-dropdown="true"
+             data-testid="article-preview-card">
+          <div class="gap-4 grid">
+            <% if story.main_image.present? %>
+              <div class="article-preview-image">
+                <img src="<%= cloud_cover_url(story.main_image) %>" 
+                     alt="Cover image for <%= story.title %>" 
+                     class="crayons-article__cover__image radius-default w-100"
+                     style="max-height: 200px; object-fit: cover;" 
+                     loading="lazy" />
+              </div>
+            <% end %>
+            
+            <div class="article-preview-content">
+              <h3 class="crayons-subtitle-2 mb-2">
+                <a href="<%= URL.article(story) %>" class="crayons-link">
+                  <%= story.title %>
+                </a>
+              </h3>
+              
+              <% if story.description.present? %>
+                <p class="crayons-body-text color-secondary mb-3">
+                  <%= truncate(story.description, length: 150) %>
+                </p>
+              <% end %>
+              
+              <div class="article-preview-metadata flex items-center justify-between text-xs color-tertiary">
+                <div class="flex items-center">
+                  <span class="mr-3">
+                    <%= t("views.articles.reading_time", count: [story.reading_time, 1].max) %>
+                  </span>
+                  <span>
+                    <time datetime="<%= story.published_timestamp %>">
+                      <%= story.readable_publish_date %>
+                    </time>
+                  </span>
+                </div>
+                
+                <div class="flex items-center">
+                  <% if story.public_reactions_count > 0 %>
+                    <span class="mr-3 flex items-center">
+                      <%= image_tag "heart-filled.svg", size: "14x14", class: "mr-1" %>
+                      <%= story.public_reactions_count %>
+                    </span>
+                  <% end %>
+                  <% if story.comments_count > 0 %>
+                    <span class="flex items-center">
+                      <%= crayons_icon_tag("small-comment", size: "14") %>
+                      <span class="ml-1"><%= story.comments_count %></span>
+                    </span>
+                  <% end %>
+                </div>
+              </div>
+              
+              <div class="article-preview-actions mt-4">
+                <a href="<%= URL.article(story) %>" 
+                   class="crayons-btn crayons-btn--secondary crayons-btn--s w-100">
+                  Read Article
+                </a>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
       <div class="crayons-story__tags">
         <% flare_tag = FlareTag.new(story, @tag).tag %>
         <% if flare_tag %>

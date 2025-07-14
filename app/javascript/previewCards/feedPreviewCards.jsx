@@ -67,12 +67,33 @@ export function listenForHoveredOrFocusedStoryCards() {
 }
 
 export function initializeFeedPreviewCards() {
-  // Select all preview card triggers that haven't already been initialized
-  const allPreviewCardTriggers = document.querySelectorAll(
+  // Select all author preview card triggers that haven't already been initialized
+  const allAuthorPreviewCardTriggers = document.querySelectorAll(
     'button[id^=story-author-preview-trigger]:not([data-initialized])',
   );
 
-  for (const previewTrigger of allPreviewCardTriggers) {
+  for (const previewTrigger of allAuthorPreviewCardTriggers) {
+    const dropdownContentId = previewTrigger.getAttribute('aria-controls');
+    const dropdownElement = document.getElementById(dropdownContentId);
+
+    if (dropdownElement) {
+      initializeDropdown({
+        triggerElementId: previewTrigger.id,
+        dropdownContentId,
+        onOpen: () => dropdownElement?.classList.add('showing'),
+        onClose: () => dropdownElement?.classList.remove('showing'),
+      });
+
+      previewTrigger.dataset.initialized = true;
+    }
+  }
+
+  // Select all article preview card triggers that haven't already been initialized
+  const allArticlePreviewCardTriggers = document.querySelectorAll(
+    'button[id^=story-article-preview-trigger]:not([data-initialized])',
+  );
+
+  for (const previewTrigger of allArticlePreviewCardTriggers) {
     const dropdownContentId = previewTrigger.getAttribute('aria-controls');
     const dropdownElement = document.getElementById(dropdownContentId);
 
