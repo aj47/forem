@@ -109,9 +109,36 @@
 
     <div class="crayons-story__indention">
       <h2 class="crayons-story__title">
-        <a href="<%= URL.article(story) %>" data-preload-image="<%= cloud_cover_url(story.main_image) %>" id="article-link-<%= story.id %>">
-          <%= story.title %>
-        </a>
+        <div class="article-preview-card relative inline-block">
+          <button
+            id="article-preview-trigger-<%= story.id %>"
+            aria-controls="article-preview-content-<%= story.id %>"
+            class="article-preview-card__trigger crayons-btn crayons-btn--ghost p-0 -mx-1 border-0 bg-transparent fw-bold crayons-story__title-<%= story.type_of %> color-base-100"
+            aria-label="<%= story.title %> article preview"
+            style="text-align: left; white-space: normal; line-height: inherit;"
+          >
+            <%= story.title %>
+          </button>
+
+          <div
+            id="article-preview-content-<%= story.id %>"
+            class="article-preview-card__content crayons-dropdown p-4 pt-0 branded-7"
+            data-repositioning-dropdown="true"
+            data-testid="article-preview-card"
+            style="min-width: 320px; max-width: 400px;"
+          >
+            <div class="gap-4 grid">
+              <div class="-mt-4">
+                <a href="<%= URL.article(story) %>" class="flex">
+                  <span class="crayons-link crayons-subtitle-2 mt-5 fw-bold">
+                    <%= story.title %>
+                  </span>
+                </a>
+              </div>
+              <div class="article-preview-metadata-container" data-article-id="<%= story.id %>"></div>
+            </div>
+          </div>
+        </div>
       </h2>
       <div class="crayons-story__tags">
         <% flare_tag = FlareTag.new(story, @tag).tag %>

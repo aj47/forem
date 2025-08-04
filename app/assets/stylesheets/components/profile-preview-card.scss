@@ -51,3 +51,88 @@
     }
   }
 }
+
+// Article preview card styles (extends profile preview card styles)
+.article-preview-card {
+  --dropdown-hover-delay: 590ms;
+  --dropdown-transition: 300ms;
+
+  &__content.crayons-dropdown {
+    transition: border, border-top;
+    transition-duration: var(--dropdown-transition);
+    color: var(--base-100);
+    padding-top: 0;
+    left: 0;
+    font-size: var(--fs-base);
+    font-weight: var(--fw-normal);
+
+    // overflow-wrap: anywhere isn't supported in Safari, in which case this fallback applies
+    overflow-wrap: break-word;
+    overflow-wrap: anywhere;
+  }
+
+  &__content.crayons-dropdown:hover {
+    display: block;
+    animation: hoverAppear var(--dropdown-hover-delay);
+
+    &.showing {
+      animation: none;
+    }
+  }
+
+  &__trigger:hover + .article-preview-card__content.crayons-dropdown {
+    display: block;
+    animation: hoverAppear var(--dropdown-hover-delay);
+
+    &.showing {
+      animation: none;
+    }
+  }
+
+  &__trigger {
+    text-decoration: none !important;
+
+    &:hover {
+      text-decoration: none !important;
+    }
+  }
+}
+
+// Article preview metadata specific styles
+.article-metadata-details {
+  &-inner {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+
+    li {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      padding: var(--su-1) 0;
+      border-bottom: 1px solid var(--base-20);
+
+      &:last-child {
+        border-bottom: none;
+      }
+
+      .key {
+        font-weight: var(--fw-medium);
+        color: var(--base-70);
+        flex-shrink: 0;
+        margin-right: var(--su-2);
+      }
+
+      .value {
+        text-align: right;
+        color: var(--base-90);
+      }
+    }
+  }
+}
+
+.article-preview-tags {
+  .crayons-tag {
+    margin: 0 var(--su-1) var(--su-1) 0;
+  }
+}

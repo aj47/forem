@@ -442,9 +442,36 @@ function buildArticleHTML(article, currentUserId = null) {
             </div>\
             <div class="crayons-story__indention">
               <h3 class="crayons-story__title crayons-story__title-${article.type_of}">
-                <a href="${article.path}" id="article-link-${article.id}">
-                  ${filterXSS(article.title)}
-                </a>
+                <div class="article-preview-card relative inline-block">
+                  <button
+                    id="article-preview-trigger-${article.id}"
+                    aria-controls="article-preview-content-${article.id}"
+                    class="article-preview-card__trigger crayons-btn crayons-btn--ghost p-0 -mx-1 border-0 bg-transparent fw-bold color-base-100"
+                    aria-label="${filterXSS(article.title)} article preview"
+                    style="text-align: left; white-space: normal; line-height: inherit;"
+                  >
+                    ${filterXSS(article.title)}
+                  </button>
+
+                  <div
+                    id="article-preview-content-${article.id}"
+                    class="article-preview-card__content crayons-dropdown p-4 pt-0 branded-7"
+                    data-repositioning-dropdown="true"
+                    data-testid="article-preview-card"
+                    style="min-width: 320px; max-width: 400px;"
+                  >
+                    <div class="gap-4 grid">
+                      <div class="-mt-4">
+                        <a href="${article.path}" class="flex">
+                          <span class="crayons-link crayons-subtitle-2 mt-5 fw-bold">
+                            ${filterXSS(article.title)}
+                          </span>
+                        </a>
+                      </div>
+                      <div class="article-preview-metadata-container" data-article-id="${article.id}"></div>
+                    </div>
+                  </div>
+                </div>
               </h3>\
               ${article.type_of !== 'status' ? `<div class="crayons-story__tags">${tagString}</div>` : ''}\
               ${(article.type_of === 'status' && article.body_preview && article.body_preview.length > 10) ? `<div class="crayons-story__contentpreview text-styles">${article.body_preview}</div>` : '' }\
