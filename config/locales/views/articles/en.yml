@@ -114,3 +114,4 @@ en:
         one: "1 min read"
         other: "%{count} min read"
       right_nav: Author details
+      preview: "Preview article - %{title}"
