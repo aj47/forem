@@ -1,0 +1,81 @@
+#!/usr/bin/env bash
+
+# Safe Start Script for Forem
+# This script ensures the application starts with proper Ruby version and memory settings
+
+set -e
+
+echo "🚀 Starting Forem with safety checks..."
+
+# Check Ruby version first
+echo "Checking Ruby version..."
+if ! ./bin/check-ruby-version; then
+    echo "❌ Ruby version check failed. Please fix the Ruby version before starting."
+    exit 1
+fi
+
+# Set memory management environment variables for stability
+export RUBY_GC_HEAP_GROWTH_FACTOR=1.1
+export RUBY_GC_HEAP_GROWTH_MAX_SLOTS=10000
+export RUBY_GC_MALLOC_LIMIT=16000000
+export RUBY_GC_MALLOC_LIMIT_MAX=32000000
+export RUBY_GC_MALLOC_LIMIT_GROWTH_FACTOR=1.1
+
+# Set Puma-specific settings for stability
+export WEB_CONCURRENCY=1  # Start with single worker to test stability
+export RAILS_MAX_THREADS=3  # Reduce thread count to minimize fork issues
+
+# Enable more verbose logging for debugging
+export RAILS_LOG_LEVEL=info
+
+echo "Environment variables set for stability:"
+echo "  RUBY_GC_HEAP_GROWTH_FACTOR=$RUBY_GC_HEAP_GROWTH_FACTOR"
+echo "  WEB_CONCURRENCY=$WEB_CONCURRENCY"
+echo "  RAILS_MAX_THREADS=$RAILS_MAX_THREADS"
+
+# Check if we're in the correct directory
+if [ ! -f "Gemfile" ]; then
+    echo "❌ Error: Not in a Rails application directory"
+    exit 1
+fi
+
+# Ensure bundle is up to date
+echo "Checking bundle..."
+if ! bundle check > /dev/null 2>&1; then
+    echo "Installing missing gems..."
+    bundle install
+fi
+
+# Clean up any stale PID files
+if [ -f "tmp/pids/server.pid" ]; then
+    echo "Cleaning up stale PID file..."
+    rm -f tmp/pids/server.pid
+fi
+
+# Start the application based on the command provided
+case "${1:-server}" in
+    "server"|"s")
+        echo "Starting Rails server with safety settings..."
+        exec bundle exec rails server
+        ;;
+    "console"|"c")
+        echo "Starting Rails console..."
+        exec bundle exec rails console
+        ;;
+    "sidekiq")
+        echo "Starting Sidekiq with safety settings..."
+        exec bundle exec sidekiq
+        ;;
+    "foreman"|"f")
+        echo "Starting with Foreman..."
+        exec foreman start
+        ;;
+    *)
+        echo "Usage: $0 [server|console|sidekiq|foreman]"
+        echo "  server  - Start Rails server (default)"
+        echo "  console - Start Rails console"
+        echo "  sidekiq - Start Sidekiq worker"
+        echo "  foreman - Start with Foreman"
+        exit 1
+        ;;
+esac

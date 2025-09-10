@@ -16,6 +16,7 @@ module Settings
     setting :published_article_antispam_creation, type: :integer, default: 1
     setting :published_article_creation, type: :integer, default: 9
     setting :reaction_creation, type: :integer, default: 10
+    setting :collaboration_request_creation, type: :integer, default: 5
     setting :send_email_confirmation, type: :integer, default: 2
     setting :spam_trigger_terms, type: :array, default: []
     setting :user_considered_new_days, type: :integer, default: 3

@@ -1,0 +1,41 @@
+<% title "Collaboration Requests" %>
+
+<div class="crayons-layout crayons-layout--admin">
+  <div class="crayons-layout__content">
+    <div class="flex items-center justify-between mb-4">
+      <h1 class="crayons-title">Collaboration Requests</h1>
+      <%= form_with url: admin_collaboration_requests_path, method: :get, local: true do %>
+        <input type="text" name="q" value="<%= @q %>" placeholder="Search id or message" class="crayons-textfield" />
+        <button class="crayons-btn">Search</button>
+      <% end %>
+    </div>
+
+    <table class="crayons-table">
+      <thead>
+        <tr>
+          <th>Id</th>
+          <th>Status</th>
+          <th>Article</th>
+          <th>Requester</th>
+          <th>Recipient</th>
+          <th>Created</th>
+        </tr>
+      </thead>
+      <tbody>
+        <% @collaboration_requests.each do |cr| %>
+          <tr>
+            <td><%= link_to cr.id, admin_collaboration_request_path(cr) %></td>
+            <td><%= cr.status %></td>
+            <td><%= link_to cr.article.title, cr.article.url %></td>
+            <td><%= link_to "@#{cr.requester.username}", user_profile_path(cr.requester.username) %></td>
+            <td><%= link_to "@#{cr.recipient.username}", user_profile_path(cr.recipient.username) %></td>
+            <td><%= l cr.created_at, format: :short %></td>
+          </tr>
+        <% end %>
+      </tbody>
+    </table>
+
+    <%= paginate @collaboration_requests %>
+  </div>
+</div>
+

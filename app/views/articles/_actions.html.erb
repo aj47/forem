@@ -26,6 +26,14 @@
             Moderate
           </button>
         </div>
+        <% if user_signed_in? && @article.published? && current_user.id != @article.user_id %>
+          <div class="mb-1">
+            <%= form_with url: collaboration_requests_path, method: :post do |f| %>
+              <%= hidden_field_tag :article_id, @article.id %>
+              <%= f.submit t("views.actions.request_collaboration", default: "Request Collaboration"), class: "crayons-link crayons-link--block w-100 bg-transparent border-0 fw-bold" %>
+            <% end %>
+          </div>
+        <% end %>
         <div>
           <button
             id="copy-post-url-button"

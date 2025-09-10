@@ -4,6 +4,7 @@ module Constants
       Profile
       Customization
       Notifications
+      Collaborations
       Account
       Organization
       Extensions

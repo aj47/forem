@@ -1,0 +1,7 @@
+<%= render 'mailers/notify_mailer/email_header' do %>
+  <p>
+    <strong><%= @recipient.name %></strong> accepted your collaboration request for:
+    <a href="<%= @article.url %>"><%= @article.title %></a>
+  </p>
+<% end %>
+

@@ -1,0 +1,70 @@
+<section>
+  <h2 class="crayons-subtitle mb-4"><%= t("views.settings.collaborations.title", default: "Collaboration Requests") %></h2>
+
+  <div class="grid gap-4">
+    <div>
+      <h3 class="fw-bold mb-2"><%= t("views.settings.collaborations.incoming", default: "Incoming") %></h3>
+      <% incoming = policy_scope(CollaborationRequest).where(recipient_id: current_user.id).order(created_at: :desc) %>
+      <% if incoming.any? %>
+        <ul class="list-none p-0 m-0">
+          <% incoming.each do |cr| %>
+            <li class="crayons-card p-3 mb-3">
+              <div class="flex justify-between items-center">
+                <div>
+                  <div class="mb-1">
+                    <strong><%= cr.requester.name %></strong> →
+                    <a href="<%= cr.article.url %>"><%= cr.article.title %></a>
+                    <span class="ml-2 c-indicator"><%= cr.status.humanize %></span>
+                  </div>
+                  <% if cr.message.present? %>
+                    <div class="color-base-70"><%= cr.message %></div>
+                  <% end %>
+                </div>
+                <div class="flex gap-2">
+                  <% if cr.pending? %>
+                    <%= button_to t("views.settings.collaborations.accept", default: "Accept"),
+                                  collaboration_request_path(cr, decision: :accept),
+                                  method: :put, class: "crayons-btn" %>
+                    <%= button_to t("views.settings.collaborations.reject", default: "Reject"),
+                                  collaboration_request_path(cr, decision: :reject),
+                                  method: :put, class: "crayons-btn crayons-btn--danger" %>
+                  <% end %>
+                </div>
+              </div>
+            </li>
+          <% end %>
+        </ul>
+      <% else %>
+        <p class="color-base-70"><%= t("views.settings.collaborations.none_incoming", default: "No incoming requests") %></p>
+      <% end %>
+    </div>
+
+    <div>
+      <h3 class="fw-bold mb-2"><%= t("views.settings.collaborations.outgoing", default: "Outgoing") %></h3>
+      <% outgoing = policy_scope(CollaborationRequest).where(requester_id: current_user.id).order(created_at: :desc) %>
+      <% if outgoing.any? %>
+        <ul class="list-none p-0 m-0">
+          <% outgoing.each do |cr| %>
+            <li class="crayons-card p-3 mb-3">
+              <div class="flex justify-between items-center">
+                <div>
+                  <div class="mb-1">
+                    <strong><%= cr.recipient.name %></strong> ←
+                    <a href="<%= cr.article.url %>"><%= cr.article.title %></a>
+                    <span class="ml-2 c-indicator"><%= cr.status.humanize %></span>
+                  </div>
+                  <% if cr.message.present? %>
+                    <div class="color-base-70"><%= cr.message %></div>
+                  <% end %>
+                </div>
+              </div>
+            </li>
+          <% end %>
+        </ul>
+      <% else %>
+        <p class="color-base-70"><%= t("views.settings.collaborations.none_outgoing", default: "No outgoing requests") %></p>
+      <% end %>
+    </div>
+  </div>
+</section>
+

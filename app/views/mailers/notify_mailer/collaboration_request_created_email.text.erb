@@ -1,0 +1,7 @@
+<%= @requester.name %> requested to collaborate on: <%= @article.title %>
+<%= @article.url %>
+<% if (msg = params[:collaboration_request].message).present? %>
+Message: <%= msg %>
+<% end %>
+Manage collaboration requests in your settings.
+

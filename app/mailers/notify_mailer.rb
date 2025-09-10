@@ -159,6 +159,42 @@ class NotifyMailer < ApplicationMailer
     mail(to: @user.email, subject: subject)
   end
 
+  def collaboration_request_created_email
+    cr = params[:collaboration_request]
+    @article = cr.article
+    @requester = cr.requester
+    @recipient = cr.recipient
+    @unsubscribe = generate_unsubscribe_token(@recipient.id, :email_unread_notifications)
+    return if RateLimitChecker.new.limit_by_email_recipient_address(@recipient.email)
+
+    subject = I18n.t("mailers.notify_mailer.collab_request_created.subject", user: @requester.name, article: @article.title)
+    mail(to: @recipient.email, subject: subject)
+  end
+
+  def collaboration_request_accepted_email
+    cr = params[:collaboration_request]
+    @article = cr.article
+    @requester = cr.requester
+    @recipient = cr.recipient
+    @unsubscribe = generate_unsubscribe_token(@requester.id, :email_unread_notifications)
+    return if RateLimitChecker.new.limit_by_email_recipient_address(@requester.email)
+
+    subject = I18n.t("mailers.notify_mailer.collab_request_accepted.subject", user: @recipient.name, article: @article.title)
+    mail(to: @requester.email, subject: subject)
+  end
+
+  def collaboration_request_rejected_email
+    cr = params[:collaboration_request]
+    @article = cr.article
+    @requester = cr.requester
+    @recipient = cr.recipient
+    @unsubscribe = generate_unsubscribe_token(@requester.id, :email_unread_notifications)
+    return if RateLimitChecker.new.limit_by_email_recipient_address(@requester.email)
+
+    subject = I18n.t("mailers.notify_mailer.collab_request_rejected.subject", user: @recipient.name, article: @article.title)
+    mail(to: @requester.email, subject: subject)
+  end
+
   def subjects
     {
       new_follower_email: I18n.t("mailers.notify_mailer.new_follower",

@@ -1,0 +1,85 @@
+#!/usr/bin/env bash
+
+# Setup rbenv for Forem development
+# This script ensures rbenv is properly configured to prevent Ruby version issues
+
+set -e
+
+echo "🔧 Setting up rbenv for Forem development..."
+
+# Detect shell
+SHELL_NAME=$(basename "$SHELL")
+case "$SHELL_NAME" in
+    "bash")
+        PROFILE_FILE="$HOME/.bashrc"
+        if [[ "$OSTYPE" == "darwin"* ]]; then
+            PROFILE_FILE="$HOME/.bash_profile"
+        fi
+        ;;
+    "zsh")
+        PROFILE_FILE="$HOME/.zshrc"
+        ;;
+    *)
+        echo "⚠️  Unknown shell: $SHELL_NAME"
+        echo "Please manually add 'eval \"\$(rbenv init -)\"' to your shell profile"
+        exit 1
+        ;;
+esac
+
+echo "Detected shell: $SHELL_NAME"
+echo "Profile file: $PROFILE_FILE"
+
+# Check if rbenv is installed
+if ! command -v rbenv &> /dev/null; then
+    echo "❌ rbenv is not installed!"
+    echo ""
+    echo "Please install rbenv first:"
+    if [[ "$OSTYPE" == "darwin"* ]]; then
+        echo "  brew install rbenv"
+    else
+        echo "  Visit: https://github.com/rbenv/rbenv#installation"
+    fi
+    exit 1
+fi
+
+# Check if rbenv init is already in profile
+if grep -q "rbenv init" "$PROFILE_FILE" 2>/dev/null; then
+    echo "✅ rbenv is already configured in $PROFILE_FILE"
+else
+    echo "Adding rbenv initialization to $PROFILE_FILE..."
+    echo "" >> "$PROFILE_FILE"
+    echo "# rbenv initialization for Ruby version management" >> "$PROFILE_FILE"
+    echo 'eval "$(rbenv init -)"' >> "$PROFILE_FILE"
+    echo "✅ Added rbenv initialization to $PROFILE_FILE"
+fi
+
+# Initialize rbenv for current session
+eval "$(rbenv init -)"
+
+# Check if required Ruby version is installed
+REQUIRED_VERSION=$(cat .ruby-version | tr -d '\n')
+if rbenv versions | grep -q "$REQUIRED_VERSION"; then
+    echo "✅ Ruby $REQUIRED_VERSION is already installed"
+else
+    echo "Installing Ruby $REQUIRED_VERSION..."
+    rbenv install "$REQUIRED_VERSION"
+fi
+
+# Set local Ruby version
+rbenv local "$REQUIRED_VERSION"
+
+# Verify installation
+echo ""
+echo "Verifying Ruby setup..."
+ruby -v
+gem -v
+bundle -v
+
+echo ""
+echo "✅ rbenv setup complete!"
+echo ""
+echo "Important: Please restart your terminal or run:"
+echo "  source $PROFILE_FILE"
+echo ""
+echo "Then you can start Forem safely with:"
+echo "  ./bin/safe-start"

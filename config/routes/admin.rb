@@ -78,6 +78,7 @@ namespace :admin do
   end
 
   scope :content_manager do
+    resources :collaboration_requests, only: %i[index show]
     resources :spaces, only: %i[index update]
     resources :articles, only: %i[index show update] do
       member do

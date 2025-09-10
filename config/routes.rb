@@ -77,6 +77,8 @@ Rails.application.routes.draw do
           put "remove_users", on: :member
         end
 
+        resources :collaboration_requests, only: %i[index create update]
+
         resources :pages, only: %i[index show create update destroy]
 
         resources :feedback_messages, only: :update
@@ -116,6 +118,7 @@ Rails.application.routes.draw do
     resources :bottom_items, only: [:index]
 
     resources :messages, only: [:create]
+    resources :collaboration_requests, only: %i[create update]
     resources :articles, only: %i[update create destroy] do
       patch "/admin_unpublish", to: "articles#admin_unpublish"
       patch "/admin_featured_toggle", to: "articles#admin_featured_toggle"

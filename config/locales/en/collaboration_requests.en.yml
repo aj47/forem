@@ -1,0 +1,36 @@
+en:
+  models:
+    collaboration_request:
+      cannot_request_self: "cannot request collaboration with yourself"
+      duplicate_pending: "a pending request already exists"
+      article_not_published: "can only request collaboration on published articles"
+  controllers:
+    collaboration_requests:
+      requested: "Collaboration request sent"
+  views:
+    actions:
+      request_collaboration: "Request Collaboration"
+    notifications:
+      collaboration_request:
+        created_html: "<strong>%{user}</strong> requested to collaborate on your post"
+        accepted_html: "<strong>%{user}</strong> accepted your collaboration request"
+        rejected_html: "<strong>%{user}</strong> rejected your collaboration request"
+        updated_html: "Collaboration request updated"
+    settings:
+      collaborations:
+        title: "Collaboration Requests"
+        incoming: "Incoming"
+        outgoing: "Outgoing"
+        accept: "Accept"
+        reject: "Reject"
+        none_incoming: "No incoming requests"
+        none_outgoing: "No outgoing requests"
+  mailers:
+    notify_mailer:
+      collab_request_created:
+        subject: "%{user} requested to collaborate on '%{article}'"
+      collab_request_accepted:
+        subject: "%{user} accepted your collaboration request for '%{article}'"
+      collab_request_rejected:
+        subject: "%{user} rejected your collaboration request for '%{article}'"
+

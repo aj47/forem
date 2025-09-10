@@ -117,6 +117,8 @@ class User < ApplicationRecord
   has_many :languages, class_name: "UserLanguage", inverse_of: :user, dependent: :delete_all
   has_many :user_visit_contexts, dependent: :delete_all
   has_one :user_activity, dependent: :delete
+  has_many :sent_collaboration_requests, class_name: "CollaborationRequest", foreign_key: :requester_id, inverse_of: :requester, dependent: :delete_all
+  has_many :received_collaboration_requests, class_name: "CollaborationRequest", foreign_key: :recipient_id, inverse_of: :recipient, dependent: :delete_all
 
   mount_uploader :profile_image, ProfileImageUploader
 

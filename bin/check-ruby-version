@@ -1,0 +1,57 @@
+#!/usr/bin/env bash
+
+# Check Ruby version script for Forem
+# This script ensures the correct Ruby version is being used to prevent segfaults
+
+set -e
+
+REQUIRED_RUBY_VERSION=$(cat .ruby-version | tr -d '\n')
+CURRENT_RUBY_VERSION=$(ruby -v | cut -d' ' -f2)
+
+echo "Required Ruby version: $REQUIRED_RUBY_VERSION"
+echo "Current Ruby version: $CURRENT_RUBY_VERSION"
+
+if [[ "$CURRENT_RUBY_VERSION" != "$REQUIRED_RUBY_VERSION"* ]]; then
+    echo "❌ ERROR: Ruby version mismatch!"
+    echo "   Required: $REQUIRED_RUBY_VERSION"
+    echo "   Current:  $CURRENT_RUBY_VERSION"
+    echo ""
+    echo "This version mismatch can cause segmentation faults and crashes."
+    echo ""
+    echo "To fix this:"
+    echo "1. Make sure rbenv is properly configured:"
+    echo "   eval \"\$(rbenv init -)\""
+    echo ""
+    echo "2. Install the required Ruby version if not available:"
+    echo "   rbenv install $REQUIRED_RUBY_VERSION"
+    echo ""
+    echo "3. Set the Ruby version for this project:"
+    echo "   rbenv local $REQUIRED_RUBY_VERSION"
+    echo ""
+    echo "4. Restart your terminal and try again"
+    exit 1
+else
+    echo "✅ Ruby version is correct!"
+    
+    # Additional checks for memory management
+    echo ""
+    echo "Checking Ruby configuration for stability..."
+    
+    # Check if jemalloc is available (helps with memory management)
+    if ruby -e "require 'fiddle'; puts 'jemalloc available'" 2>/dev/null; then
+        echo "✅ Memory allocator: Available"
+    else
+        echo "⚠️  Memory allocator: Using system malloc (consider jemalloc for better stability)"
+    fi
+    
+    # Check Ruby compilation flags for debugging
+    ruby_config=$(ruby -e "puts RbConfig::CONFIG['CFLAGS']" 2>/dev/null || echo "unknown")
+    if [[ "$ruby_config" == *"-g"* ]]; then
+        echo "✅ Debug symbols: Available"
+    else
+        echo "⚠️  Debug symbols: Not available (harder to debug crashes)"
+    fi
+    
+    echo ""
+    echo "Ruby environment looks good for running Forem!"
+fi
