@@ -1,0 +1,32 @@
+<% content_for :email_subject do %>
+  <%= t("mailers.notify_mailer.collaboration_request_rejected", author_name: @author.name, article_title: @article.title) %>
+<% end %>
+
+<div class="email-body">
+  <h2>Collaboration Request Response</h2>
+
+  <p>Hi <%= @requester.name %>,</p>
+
+  <p><strong><%= @author.name %></strong> (<%= link_to "@#{@author.username}", user_url(@author) %>) has declined your collaboration request for:</p>
+
+  <div class="article-preview">
+    <h3><%= link_to @article.title, article_url(@article) %></h3>
+    <p class="article-meta">Published on <%= @article.published_at.strftime("%B %d, %Y") %></p>
+  </div>
+
+  <p>Don't be discouraged! There are many other opportunities to collaborate with authors in the community.</p>
+
+  <div class="action-buttons">
+    <%= link_to "Explore Articles", articles_url,
+        class: "btn btn-primary" %>
+    <%= link_to "View Article", article_url(@article),
+        class: "btn btn-secondary" %>
+  </div>
+
+  <hr>
+
+  <p class="footer-text">
+    You received this email because your collaboration request received a response.
+    <%= link_to "Unsubscribe from these emails", unsubscribe_url(@unsubscribe) %>.
+  </p>
+</div>

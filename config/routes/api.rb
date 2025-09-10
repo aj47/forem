@@ -34,6 +34,7 @@ namespace :followers do
   get :organizations
 end
 resources :readinglist, only: [:index]
+resources :collaboration_requests, only: %i[index show create update destroy]
 
 get "/analytics/totals", to: "analytics#totals"
 get "/analytics/historical", to: "analytics#historical"

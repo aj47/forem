@@ -1,0 +1,173 @@
+<% content_for :page_meta do %>
+  <meta name="description" content="Admin interface for managing collaboration requests">
+<% end %>
+
+<header class="mb-4">
+  <h1 class="crayons-title mb-0">Collaboration Requests</h1>
+  <p class="color-secondary">Manage collaboration requests between users and articles.</p>
+</header>
+
+<!-- Stats Dashboard -->
+<div class="grid gap-4 grid-cols-1 s:grid-cols-2 l:grid-cols-5 mb-6">
+  <div class="crayons-card p-4 text-center">
+    <div class="fs-xl fw-bold color-accent-brand"><%= @stats[:total] %></div>
+    <div class="fs-s color-base-60">Total</div>
+  </div>
+  <div class="crayons-card p-4 text-center">
+    <div class="fs-xl fw-bold color-accent-warning"><%= @stats[:pending] %></div>
+    <div class="fs-s color-base-60">Pending</div>
+  </div>
+  <div class="crayons-card p-4 text-center">
+    <div class="fs-xl fw-bold color-accent-success"><%= @stats[:accepted] %></div>
+    <div class="fs-s color-base-60">Accepted</div>
+  </div>
+  <div class="crayons-card p-4 text-center">
+    <div class="fs-xl fw-bold color-accent-danger"><%= @stats[:rejected] %></div>
+    <div class="fs-s color-base-60">Rejected</div>
+  </div>
+  <div class="crayons-card p-4 text-center">
+    <div class="fs-xl fw-bold color-base-60"><%= @stats[:expired] %></div>
+    <div class="fs-s color-base-60">Expired</div>
+  </div>
+</div>
+
+<!-- Search and Filters -->
+<div class="crayons-card mb-6">
+  <div class="crayons-card__header">
+    <h3 class="crayons-subtitle">Search & Filter</h3>
+  </div>
+  <div class="crayons-card__content">
+    <%= form_with url: admin_collaboration_requests_path, method: :get, local: true, class: "grid gap-4 grid-cols-1 s:grid-cols-2 l:grid-cols-4" do |form| %>
+      <div class="crayons-field">
+        <%= form.text_field :search, 
+            placeholder: "Search by username, article title, or message", 
+            value: params[:search],
+            class: "crayons-textfield" %>
+      </div>
+      
+      <div class="crayons-field">
+        <%= form.select :status, 
+            options_for_select([
+              ['All Statuses', ''],
+              ['Pending', 'pending'],
+              ['Accepted', 'accepted'],
+              ['Rejected', 'rejected'],
+              ['Expired', 'expired']
+            ], params[:status]),
+            {},
+            { class: "crayons-select" } %>
+      </div>
+      
+      <div class="crayons-field">
+        <%= form.text_field :requester, 
+            placeholder: "Requester username", 
+            value: params[:requester],
+            class: "crayons-textfield" %>
+      </div>
+      
+      <div class="crayons-field">
+        <%= form.submit "Search", class: "crayons-btn crayons-btn--primary" %>
+        <%= link_to "Clear", admin_collaboration_requests_path, class: "crayons-btn crayons-btn--secondary" %>
+      </div>
+    <% end %>
+  </div>
+</div>
+
+<!-- Collaboration Requests Table -->
+<div class="crayons-card">
+  <div class="crayons-card__header">
+    <h3 class="crayons-subtitle">
+      Collaboration Requests 
+      <span class="color-base-60">(<%= @collaboration_requests.total_count %>)</span>
+    </h3>
+  </div>
+  
+  <% if @collaboration_requests.any? %>
+    <div class="overflow-x-auto">
+      <table class="crayons-table">
+        <thead>
+          <tr>
+            <th>ID</th>
+            <th>Requester</th>
+            <th>Article</th>
+            <th>Status</th>
+            <th>Created</th>
+            <th>Expires</th>
+            <th>Actions</th>
+          </tr>
+        </thead>
+        <tbody>
+          <% @collaboration_requests.each do |request| %>
+            <tr>
+              <td>
+                <%= link_to request.id, admin_collaboration_request_path(request), 
+                    class: "crayons-link" %>
+              </td>
+              <td>
+                <div class="flex items-center gap-2">
+                  <%= image_tag request.requester.profile_image_90, 
+                      alt: request.requester.name, 
+                      class: "crayons-avatar crayons-avatar--xs" %>
+                  <div>
+                    <div class="fw-medium"><%= request.requester.name %></div>
+                    <div class="fs-s color-base-60">@<%= request.requester.username %></div>
+                  </div>
+                </div>
+              </td>
+              <td>
+                <div>
+                  <%= link_to truncate(request.article.title, length: 50), 
+                      request.article.path, 
+                      class: "crayons-link",
+                      target: "_blank" %>
+                  <div class="fs-s color-base-60">
+                    by <%= request.article.user.name %>
+                  </div>
+                </div>
+              </td>
+              <td>
+                <span class="crayons-indicator crayons-indicator--<%= request.status == 'pending' ? 'warning' : request.status == 'accepted' ? 'success' : 'critical' %>">
+                  <%= request.status.humanize %>
+                </span>
+              </td>
+              <td>
+                <div class="fs-s">
+                  <%= request.created_at.strftime("%b %d, %Y") %>
+                  <div class="color-base-60">
+                    <%= request.created_at.strftime("%I:%M %p") %>
+                  </div>
+                </div>
+              </td>
+              <td>
+                <div class="fs-s">
+                  <%= request.expires_at.strftime("%b %d, %Y") %>
+                  <div class="color-base-60">
+                    <%= request.expires_at.strftime("%I:%M %p") %>
+                  </div>
+                </div>
+              </td>
+              <td>
+                <div class="flex gap-2">
+                  <%= link_to "View", admin_collaboration_request_path(request), 
+                      class: "crayons-btn crayons-btn--ghost crayons-btn--s" %>
+                  <%= button_to "Delete", admin_collaboration_request_path(request), 
+                      method: :delete,
+                      class: "crayons-btn crayons-btn--danger crayons-btn--s",
+                      data: { confirm: "Are you sure you want to delete this collaboration request?" } %>
+                </div>
+              </td>
+            </tr>
+          <% end %>
+        </tbody>
+      </table>
+    </div>
+    
+    <div class="crayons-card__content">
+      <%= paginate @collaboration_requests %>
+    </div>
+  <% else %>
+    <div class="crayons-card__content text-center py-8">
+      <p class="color-base-60">No collaboration requests found.</p>
+    </div>
+  <% end %>
+</div>

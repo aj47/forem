@@ -1,0 +1,43 @@
+<% content_for :email_subject do %>
+  <%= t("mailers.notify_mailer.collaboration_request", requester_name: @requester.name, article_title: @article.title) %>
+<% end %>
+
+<div class="email-body">
+  <h2>New Collaboration Request</h2>
+
+  <p>Hi <%= @author.name %>,</p>
+
+  <p><strong><%= @requester.name %></strong> (<%= link_to "@#{@requester.username}", user_url(@requester) %>) has requested to collaborate with you on your article:</p>
+
+  <div class="article-preview">
+    <h3><%= link_to @article.title, article_url(@article) %></h3>
+    <p class="article-meta">Published on <%= @article.published_at.strftime("%B %d, %Y") %></p>
+  </div>
+
+  <% if @collaboration_request.message.present? %>
+    <div class="request-message">
+      <h4>Message from <%= @requester.name %>:</h4>
+      <blockquote>
+        <%= simple_format(@collaboration_request.message) %>
+      </blockquote>
+    </div>
+  <% end %>
+
+  <div class="action-buttons">
+    <%= link_to "View Request", collaboration_request_url(@collaboration_request),
+        class: "btn btn-primary" %>
+    <%= link_to "View Article", article_url(@article),
+        class: "btn btn-secondary" %>
+  </div>
+
+  <p class="expiry-notice">
+    This request will expire on <%= @collaboration_request.expires_at.strftime("%B %d, %Y at %I:%M %p") %>.
+  </p>
+
+  <hr>
+
+  <p class="footer-text">
+    You received this email because someone requested to collaborate on your article.
+    <%= link_to "Unsubscribe from these emails", unsubscribe_url(@unsubscribe) %>.
+  </p>
+</div>

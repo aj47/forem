@@ -159,6 +159,45 @@ class NotifyMailer < ApplicationMailer
     mail(to: @user.email, subject: subject)
   end
 
+  def collaboration_request_email
+    @collaboration_request = params[:collaboration_request]
+    @requester = @collaboration_request.requester
+    @article = @collaboration_request.article
+    @author = @collaboration_request.author
+    @unsubscribe = generate_unsubscribe_token(@author.id, :email_mention_notifications)
+
+    subject = I18n.t("mailers.notify_mailer.collaboration_request",
+                     requester_name: @requester.name,
+                     article_title: @article.title)
+    mail(to: @author.email, subject: subject)
+  end
+
+  def collaboration_request_accepted_email
+    @collaboration_request = params[:collaboration_request]
+    @requester = @collaboration_request.requester
+    @article = @collaboration_request.article
+    @author = @collaboration_request.author
+    @unsubscribe = generate_unsubscribe_token(@requester.id, :email_mention_notifications)
+
+    subject = I18n.t("mailers.notify_mailer.collaboration_request_accepted",
+                     author_name: @author.name,
+                     article_title: @article.title)
+    mail(to: @requester.email, subject: subject)
+  end
+
+  def collaboration_request_rejected_email
+    @collaboration_request = params[:collaboration_request]
+    @requester = @collaboration_request.requester
+    @article = @collaboration_request.article
+    @author = @collaboration_request.author
+    @unsubscribe = generate_unsubscribe_token(@requester.id, :email_mention_notifications)
+
+    subject = I18n.t("mailers.notify_mailer.collaboration_request_rejected",
+                     author_name: @author.name,
+                     article_title: @article.title)
+    mail(to: @requester.email, subject: subject)
+  end
+
   def subjects
     {
       new_follower_email: I18n.t("mailers.notify_mailer.new_follower",

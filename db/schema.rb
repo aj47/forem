@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[7.0].define(version: 2025_07_08_151708) do
+ActiveRecord::Schema[7.0].define(version: 2025_09_10_182851) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "citext"
   enable_extension "ltree"
@@ -317,48 +317,6 @@ ActiveRecord::Schema[7.0].define(version: 2025_07_08_151708) do
     t.index ["title", "type_of"], name: "index_broadcasts_on_title_and_type_of", unique: true
   end
 
-  create_table "buffer_updates", force: :cascade do |t|
-    t.bigint "article_id", null: false
-    t.bigint "tag_id"
-    t.text "body_text"
-    t.string "buffer_profile_id_code"
-    t.string "buffer_id_code"
-    t.string "social_service_name"
-    t.text "buffer_response", default: "--- {}\n"
-    t.datetime "created_at", precision: nil, null: false
-    t.datetime "updated_at", precision: nil, null: false
-    t.bigint "composer_user_id"
-    t.bigint "approver_user_id"
-    t.string "status", default: "pending"
-  end
-
-  create_table "chat_channel_memberships", force: :cascade do |t|
-    t.bigint "chat_channel_id", null: false
-    t.bigint "user_id", null: false
-    t.datetime "created_at", precision: nil, null: false
-    t.datetime "updated_at", precision: nil, null: false
-    t.datetime "last_opened_at", precision: nil, default: "2017-01-01 05:00:00"
-    t.boolean "has_unopened_messages", default: false
-    t.string "status", default: "active"
-    t.string "role", default: "member"
-    t.boolean "show_global_badge_notification", default: true
-    t.index ["chat_channel_id", "user_id"], name: "index_chat_channel_memberships_on_chat_channel_id_and_user_id", unique: true
-    t.index ["user_id", "chat_channel_id"], name: "index_chat_channel_memberships_on_user_id_and_chat_channel_id"
-  end
-
-  create_table "chat_channels", force: :cascade do |t|
-    t.string "channel_type", null: false
-    t.datetime "created_at", precision: nil, null: false
-    t.datetime "updated_at", precision: nil, null: false
-    t.string "channel_name"
-    t.string "slug"
-    t.datetime "last_message_at", precision: nil, default: "2017-01-01 05:00:00"
-    t.string "status", default: "active"
-    t.string "description"
-    t.boolean "discoverable", default: false
-    t.index ["slug"], name: "index_chat_channels_on_slug", unique: true
-  end
-
   create_table "classified_listing_categories", force: :cascade do |t|
     t.integer "cost", null: false
     t.datetime "created_at", precision: nil, null: false
@@ -370,17 +328,6 @@ ActiveRecord::Schema[7.0].define(version: 2025_07_08_151708) do
     t.datetime "updated_at", precision: nil, null: false
     t.index ["name"], name: "index_classified_listing_categories_on_name", unique: true
     t.index ["slug"], name: "index_classified_listing_categories_on_slug", unique: true
-  end
-
-  create_table "classified_listing_endorsements", force: :cascade do |t|
-    t.string "content"
-    t.boolean "approved", default: false
-    t.bigint "classified_listing_id"
-    t.bigint "user_id"
-    t.datetime "created_at", null: false
-    t.datetime "updated_at", null: false
-    t.index ["classified_listing_id"], name: "index_classified_listing_endorsements_on_classified_listing_id"
-    t.index ["user_id"], name: "index_classified_listing_endorsements_on_user_id"
   end
 
   create_table "classified_listings", force: :cascade do |t|
@@ -404,6 +351,26 @@ ActiveRecord::Schema[7.0].define(version: 2025_07_08_151708) do
     t.index ["organization_id"], name: "index_classified_listings_on_organization_id"
     t.index ["published"], name: "index_classified_listings_on_published"
     t.index ["user_id"], name: "index_classified_listings_on_user_id"
+  end
+
+  create_table "collaboration_requests", force: :cascade do |t|
+    t.bigint "article_id", null: false
+    t.datetime "created_at", null: false
+    t.datetime "expires_at", null: false
+    t.text "message"
+    t.bigint "requester_id", null: false
+    t.datetime "responded_at"
+    t.string "status", default: "pending", null: false
+    t.bigint "subforem_id"
+    t.datetime "updated_at", null: false
+    t.index ["article_id", "status"], name: "index_collaboration_requests_on_article_id_and_status"
+    t.index ["article_id"], name: "index_collaboration_requests_on_article_id"
+    t.index ["expires_at"], name: "index_collaboration_requests_on_expires_at"
+    t.index ["requester_id", "article_id"], name: "index_collaboration_requests_on_requester_and_article", unique: true
+    t.index ["requester_id", "status"], name: "index_collaboration_requests_on_requester_id_and_status"
+    t.index ["requester_id"], name: "index_collaboration_requests_on_requester_id"
+    t.index ["status"], name: "index_collaboration_requests_on_status"
+    t.index ["subforem_id"], name: "index_collaboration_requests_on_subforem_id"
   end
 
   create_table "collections", force: :cascade do |t|
@@ -500,17 +467,6 @@ ActiveRecord::Schema[7.0].define(version: 2025_07_08_151708) do
     t.bigint "user_id"
     t.index ["purchase_id", "purchase_type"], name: "index_credits_on_purchase_id_and_purchase_type"
     t.index ["spent"], name: "index_credits_on_spent"
-  end
-
-  create_table "custom_profile_fields", force: :cascade do |t|
-    t.bigint "profile_id", null: false
-    t.string "attribute_name", null: false
-    t.string "description"
-    t.citext "label", null: false
-    t.datetime "created_at", null: false
-    t.datetime "updated_at", null: false
-    t.index ["label", "profile_id"], name: "index_custom_profile_fields_on_label_and_profile_id", unique: true
-    t.index ["profile_id"], name: "index_custom_profile_fields_on_profile_id"
   end
 
   create_table "data_update_scripts", force: :cascade do |t|
@@ -633,25 +589,6 @@ ActiveRecord::Schema[7.0].define(version: 2025_07_08_151708) do
     t.datetime "updated_at", null: false
     t.index ["audience_segment_id"], name: "index_emails_on_audience_segment_id"
     t.index ["onboarding_subforem_id"], name: "index_emails_on_onboarding_subforem_id"
-  end
-
-  create_table "events", force: :cascade do |t|
-    t.string "title"
-    t.string "category"
-    t.datetime "starts_at", precision: nil
-    t.datetime "ends_at", precision: nil
-    t.string "location_name"
-    t.string "location_url"
-    t.string "cover_image"
-    t.text "description_markdown"
-    t.text "description_html"
-    t.boolean "published"
-    t.datetime "created_at", precision: nil, null: false
-    t.datetime "updated_at", precision: nil, null: false
-    t.string "slug"
-    t.boolean "live_now", default: false
-    t.string "profile_image"
-    t.string "host_name"
   end
 
   create_table "feed_configs", force: :cascade do |t|
@@ -808,22 +745,6 @@ ActiveRecord::Schema[7.0].define(version: 2025_07_08_151708) do
     t.index ["url"], name: "index_github_repos_on_url", unique: true
   end
 
-  create_table "html_variant_successes", force: :cascade do |t|
-    t.bigint "html_variant_id"
-    t.bigint "article_id"
-    t.datetime "created_at", precision: nil, null: false
-    t.datetime "updated_at", precision: nil, null: false
-    t.index ["html_variant_id", "article_id"], name: "index_html_variant_successes_on_html_variant_id_and_article_id"
-  end
-
-  create_table "html_variant_trials", force: :cascade do |t|
-    t.bigint "html_variant_id"
-    t.bigint "article_id"
-    t.datetime "created_at", precision: nil, null: false
-    t.datetime "updated_at", precision: nil, null: false
-    t.index ["html_variant_id", "article_id"], name: "index_html_variant_trials_on_html_variant_id_and_article_id"
-  end
-
   create_table "html_variants", force: :cascade do |t|
     t.boolean "approved", default: false
     t.datetime "created_at", precision: nil, null: false
@@ -875,19 +796,6 @@ ActiveRecord::Schema[7.0].define(version: 2025_07_08_151708) do
     t.datetime "updated_at", precision: nil, null: false
     t.bigint "user_id"
     t.index ["user_id", "mentionable_id", "mentionable_type"], name: "index_mentions_on_user_id_and_mentionable_id_mentionable_type", unique: true
-  end
-
-  create_table "messages", force: :cascade do |t|
-    t.string "message_html", null: false
-    t.string "message_markdown", null: false
-    t.bigint "user_id", null: false
-    t.bigint "chat_channel_id", null: false
-    t.datetime "created_at", precision: nil, null: false
-    t.datetime "updated_at", precision: nil, null: false
-    t.datetime "edited_at", precision: nil
-    t.string "chat_action"
-    t.index ["chat_channel_id"], name: "index_messages_on_chat_channel_id"
-    t.index ["user_id"], name: "index_messages_on_user_id"
   end
 
   create_table "navigation_links", force: :cascade do |t|
@@ -948,48 +856,6 @@ ActiveRecord::Schema[7.0].define(version: 2025_07_08_151708) do
     t.index ["user_id", "notifiable_id", "notifiable_type", "action"], name: "index_notifications_on_user_notifiable_and_action_not_null", unique: true, where: "(action IS NOT NULL)"
     t.index ["user_id", "notifiable_id", "notifiable_type"], name: "index_notifications_on_user_notifiable_action_is_null", unique: true, where: "(action IS NULL)"
     t.index ["user_id", "organization_id", "notifiable_id", "notifiable_type", "action"], name: "index_notifications_user_id_organization_id_notifiable_action", unique: true
-  end
-
-  create_table "oauth_access_grants", force: :cascade do |t|
-    t.bigint "resource_owner_id", null: false
-    t.bigint "application_id", null: false
-    t.string "token", null: false
-    t.integer "expires_in", null: false
-    t.text "redirect_uri", null: false
-    t.datetime "created_at", precision: nil, null: false
-    t.datetime "revoked_at", precision: nil
-    t.string "scopes"
-    t.index ["application_id"], name: "index_oauth_access_grants_on_application_id"
-    t.index ["resource_owner_id"], name: "index_oauth_access_grants_on_resource_owner_id"
-    t.index ["token"], name: "index_oauth_access_grants_on_token", unique: true
-  end
-
-  create_table "oauth_access_tokens", force: :cascade do |t|
-    t.bigint "resource_owner_id"
-    t.bigint "application_id", null: false
-    t.string "token", null: false
-    t.string "refresh_token"
-    t.integer "expires_in"
-    t.datetime "revoked_at", precision: nil
-    t.datetime "created_at", precision: nil, null: false
-    t.string "scopes"
-    t.string "previous_refresh_token", default: "", null: false
-    t.index ["application_id"], name: "index_oauth_access_tokens_on_application_id"
-    t.index ["refresh_token"], name: "index_oauth_access_tokens_on_refresh_token", unique: true
-    t.index ["resource_owner_id"], name: "index_oauth_access_tokens_on_resource_owner_id"
-    t.index ["token"], name: "index_oauth_access_tokens_on_token", unique: true
-  end
-
-  create_table "oauth_applications", force: :cascade do |t|
-    t.string "name", null: false
-    t.string "uid", null: false
-    t.string "secret", null: false
-    t.text "redirect_uri", null: false
-    t.string "scopes", default: "", null: false
-    t.boolean "confidential", default: true, null: false
-    t.datetime "created_at", precision: nil, null: false
-    t.datetime "updated_at", precision: nil, null: false
-    t.index ["uid"], name: "index_oauth_applications_on_uid", unique: true
   end
 
   create_table "organization_memberships", force: :cascade do |t|
@@ -1395,29 +1261,6 @@ ActiveRecord::Schema[7.0].define(version: 2025_07_08_151708) do
     t.index ["var", "subforem_id"], name: "index_site_configs_on_var_and_subforem_id", unique: true
   end
 
-  create_table "sponsorships", force: :cascade do |t|
-    t.bigint "user_id"
-    t.bigint "organization_id"
-    t.string "level", null: false
-    t.string "status", default: "none", null: false
-    t.datetime "expires_at", precision: nil
-    t.text "blurb_html"
-    t.integer "featured_number", default: 0, null: false
-    t.text "instructions"
-    t.datetime "instructions_updated_at", precision: nil
-    t.string "tagline"
-    t.string "url"
-    t.bigint "sponsorable_id"
-    t.string "sponsorable_type"
-    t.datetime "created_at", precision: nil, null: false
-    t.datetime "updated_at", precision: nil, null: false
-    t.index ["level"], name: "index_sponsorships_on_level"
-    t.index ["organization_id"], name: "index_sponsorships_on_organization_id"
-    t.index ["sponsorable_id", "sponsorable_type"], name: "index_sponsorships_on_sponsorable_id_and_sponsorable_type"
-    t.index ["status"], name: "index_sponsorships_on_status"
-    t.index ["user_id"], name: "index_sponsorships_on_user_id"
-  end
-
   create_table "subforems", force: :cascade do |t|
     t.datetime "created_at", null: false
     t.boolean "discoverable", default: false, null: false
@@ -1539,6 +1382,7 @@ ActiveRecord::Schema[7.0].define(version: 2025_07_08_151708) do
     t.jsonb "alltime_users", default: []
     t.datetime "created_at", null: false
     t.datetime "last_activity_at"
+    t.text "recent_collaboration_activity", default: "[]"
     t.jsonb "recent_labels", default: []
     t.jsonb "recent_organizations", default: []
     t.jsonb "recent_subforems", default: []
@@ -1636,7 +1480,7 @@ ActiveRecord::Schema[7.0].define(version: 2025_07_08_151708) do
     t.datetime "last_article_at", precision: nil, default: "2017-01-01 05:00:00"
     t.datetime "last_comment_at", precision: nil, default: "2017-01-01 05:00:00"
     t.datetime "last_followed_at", precision: nil
-    t.datetime "last_moderation_notification", precision: nil, default: "2017-01-01 05:00:00"
+    t.datetime "last_moderation_notification", precision: nil, default: "2017-01-01 08:00:00"
     t.datetime "last_notification_activity", precision: nil
     t.string "last_onboarding_page"
     t.datetime "last_reacted_at", precision: nil
@@ -1773,20 +1617,6 @@ ActiveRecord::Schema[7.0].define(version: 2025_07_08_151708) do
     t.datetime "updated_at", null: false
   end
 
-  create_table "webhook_endpoints", force: :cascade do |t|
-    t.string "target_url", null: false
-    t.string "events", null: false, array: true
-    t.bigint "user_id", null: false
-    t.string "source"
-    t.datetime "created_at", precision: nil, null: false
-    t.datetime "updated_at", precision: nil, null: false
-    t.bigint "oauth_application_id"
-    t.index ["events"], name: "index_webhook_endpoints_on_events"
-    t.index ["oauth_application_id"], name: "index_webhook_endpoints_on_oauth_application_id"
-    t.index ["target_url"], name: "index_webhook_endpoints_on_target_url", unique: true
-    t.index ["user_id"], name: "index_webhook_endpoints_on_user_id"
-  end
-
   create_table "welcome_notifications", force: :cascade do |t|
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
@@ -1806,10 +1636,12 @@ ActiveRecord::Schema[7.0].define(version: 2025_07_08_151708) do
   add_foreign_key "badge_achievements", "users"
   add_foreign_key "badge_achievements", "users", column: "rewarder_id", on_delete: :nullify
   add_foreign_key "banished_users", "users", column: "banished_by_id", on_delete: :nullify
-  add_foreign_key "chat_channel_memberships", "chat_channels"
   add_foreign_key "classified_listings", "classified_listing_categories"
   add_foreign_key "classified_listings", "organizations", on_delete: :cascade
   add_foreign_key "classified_listings", "users", on_delete: :cascade
+  add_foreign_key "collaboration_requests", "articles"
+  add_foreign_key "collaboration_requests", "subforems"
+  add_foreign_key "collaboration_requests", "users", column: "requester_id"
   add_foreign_key "collections", "organizations", on_delete: :nullify
   add_foreign_key "collections", "users", on_delete: :cascade
   add_foreign_key "comments", "users", on_delete: :cascade
@@ -1835,13 +1667,10 @@ ActiveRecord::Schema[7.0].define(version: 2025_07_08_151708) do
   add_foreign_key "html_variants", "users", on_delete: :cascade
   add_foreign_key "identities", "users", on_delete: :cascade
   add_foreign_key "mentions", "users", on_delete: :cascade
-  add_foreign_key "messages", "chat_channels"
   add_foreign_key "notes", "users", column: "author_id", on_delete: :nullify
   add_foreign_key "notification_subscriptions", "users", on_delete: :cascade
   add_foreign_key "notifications", "organizations", on_delete: :cascade
   add_foreign_key "notifications", "users", on_delete: :cascade
-  add_foreign_key "oauth_access_grants", "oauth_applications", column: "application_id"
-  add_foreign_key "oauth_access_tokens", "oauth_applications", column: "application_id"
   add_foreign_key "organization_memberships", "organizations", on_delete: :cascade
   add_foreign_key "organization_memberships", "users", on_delete: :cascade
   add_foreign_key "page_views", "articles", on_delete: :cascade
@@ -1887,7 +1716,6 @@ ActiveRecord::Schema[7.0].define(version: 2025_07_08_151708) do
   add_foreign_key "users_roles", "roles", on_delete: :cascade
   add_foreign_key "users_roles", "users", on_delete: :cascade
   add_foreign_key "users_settings", "users"
-  add_foreign_key "webhook_endpoints", "oauth_applications"
   create_trigger("update_reading_list_document", :generated => true, :compatibility => 1).
       on("articles").
       name("update_reading_list_document").

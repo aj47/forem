@@ -1,6 +1,8 @@
 class UserActivity < ApplicationRecord
   belongs_to :user
 
+  serialize :recent_collaboration_activity, Array
+
   def set_activity!
     set_activity
     save!
@@ -21,6 +23,18 @@ class UserActivity < ApplicationRecord
     self.alltime_tags = user.cached_followed_tag_names
     self.alltime_users = Follow.follower_user(user_id).pluck(:followable_id)
     self.alltime_organizations = Follow.follower_organization(user_id).pluck(:followable_id)
+
+    # Track collaboration request activity
+    recent_collaboration_requests = user.collaboration_requests.recent.limit(10)
+    self.recent_collaboration_activity = recent_collaboration_requests.map do |request|
+      {
+        id: request.id,
+        article_id: request.article_id,
+        status: request.status,
+        created_at: request.created_at,
+        expires_at: request.expires_at
+      }
+    end
   end
 
   def relevant_tags(recent_tag_count = 5, all_time_tag_count = 5)

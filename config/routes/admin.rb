@@ -27,6 +27,7 @@ namespace :admin do
   resources :permissions, only: %i[index]
   resources :reactions, only: %i[update]
   resources :creator_settings, only: %i[create new]
+  resources :collaboration_requests, only: %i[index show update destroy]
 
   namespace :settings do
     resources :authentications, only: [:create]

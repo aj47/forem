@@ -1,0 +1,32 @@
+<% content_for :email_subject do %>
+  <%= t("mailers.notify_mailer.collaboration_request_accepted", author_name: @author.name, article_title: @article.title) %>
+<% end %>
+
+<div class="email-body">
+  <h2>Collaboration Request Accepted! 🎉</h2>
+
+  <p>Hi <%= @requester.name %>,</p>
+
+  <p>Great news! <strong><%= @author.name %></strong> (<%= link_to "@#{@author.username}", user_url(@author) %>) has accepted your collaboration request for:</p>
+
+  <div class="article-preview">
+    <h3><%= link_to @article.title, article_url(@article) %></h3>
+    <p class="article-meta">Published on <%= @article.published_at.strftime("%B %d, %Y") %></p>
+  </div>
+
+  <p>You can now start collaborating on this article. Reach out to <%= @author.name %> to coordinate your collaboration.</p>
+
+  <div class="action-buttons">
+    <%= link_to "View Article", article_url(@article),
+        class: "btn btn-primary" %>
+    <%= link_to "Contact #{@author.name}", user_url(@author),
+        class: "btn btn-secondary" %>
+  </div>
+
+  <hr>
+
+  <p class="footer-text">
+    You received this email because your collaboration request was accepted.
+    <%= link_to "Unsubscribe from these emails", unsubscribe_url(@unsubscribe) %>.
+  </p>
+</div>

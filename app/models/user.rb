@@ -117,6 +117,8 @@ class User < ApplicationRecord
   has_many :languages, class_name: "UserLanguage", inverse_of: :user, dependent: :delete_all
   has_many :user_visit_contexts, dependent: :delete_all
   has_one :user_activity, dependent: :delete
+  has_many :collaboration_requests, foreign_key: :requester_id, inverse_of: :requester, dependent: :destroy
+  has_many :received_collaboration_requests, through: :articles, source: :collaboration_requests
 
   mount_uploader :profile_image, ProfileImageUploader
 
@@ -367,7 +369,7 @@ class User < ApplicationRecord
       []
     end
   end
-  
+
   def cached_following_organizations_ids
     cache_key = "user-#{id}-#{last_followed_at}-#{following_orgs_count}/following_organizations_ids"
     begin

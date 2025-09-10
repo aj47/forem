@@ -14,7 +14,8 @@ class RateLimitChecker
     send_email_confirmation: { retry_after: 120 },
     user_subscription_creation: { retry_after: 30 },
     user_update: { retry_after: 30 },
-    comment_antispam_creation: { retry_after: 300 }
+    comment_antispam_creation: { retry_after: 300 },
+    collaboration_request_creation: { retry_after: 3600 }
   }.with_indifferent_access.freeze
 
   def initialize(user = nil)

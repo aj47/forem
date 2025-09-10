@@ -1,0 +1,250 @@
+<% content_for :page_meta do %>
+  <meta name="description" content="Manage your collaboration requests">
+  <meta name="keywords" content="collaboration, requests, articles">
+<% end %>
+
+<div class="crayons-layout crayons-layout--2-cols">
+  <div class="crayons-layout__content">
+    <header class="crayons-article-header">
+      <h1 class="crayons-title crayons-title--xl">
+        Collaboration Requests
+      </h1>
+      <p class="color-base-60">
+        Manage collaboration requests for your articles and track requests you've sent to other authors.
+      </p>
+    </header>
+
+    <div class="crayons-tabs">
+      <div class="crayons-tabs__tablist" role="tablist">
+        <button class="crayons-tabs__item crayons-tabs__item--current" 
+                role="tab" 
+                aria-selected="true" 
+                data-tab="received">
+          Received (<%= @received_requests.count %>)
+        </button>
+        <button class="crayons-tabs__item" 
+                role="tab" 
+                aria-selected="false" 
+                data-tab="sent">
+          Sent (<%= @sent_requests.count %>)
+        </button>
+      </div>
+
+      <div class="crayons-tabs__tabpanel" data-tab-panel="received">
+        <% if @received_requests.any? %>
+          <div class="crayons-card">
+            <% @received_requests.each do |request| %>
+              <div class="crayons-card__content collaboration-request-item" data-request-id="<%= request.id %>">
+                <div class="collaboration-request-header">
+                  <div class="collaboration-request-user">
+                    <%= link_to user_path(request.requester), class: "crayons-link" do %>
+                      <%= image_tag request.requester.profile_image_90, 
+                          alt: request.requester.name, 
+                          class: "crayons-avatar crayons-avatar--s" %>
+                      <strong><%= request.requester.name %></strong>
+                      <span class="color-base-60">@<%= request.requester.username %></span>
+                    <% end %>
+                  </div>
+                  <div class="collaboration-request-status">
+                    <span class="crayons-indicator crayons-indicator--<%= request.status == 'pending' ? 'warning' : request.status == 'accepted' ? 'success' : 'critical' %>">
+                      <%= request.status.humanize %>
+                    </span>
+                  </div>
+                </div>
+
+                <div class="collaboration-request-article">
+                  <h3 class="crayons-subtitle">
+                    <%= link_to request.article.title, request.article.path, class: "crayons-link" %>
+                  </h3>
+                  <p class="color-base-60">
+                    Requested <%= time_ago_in_words(request.created_at) %> ago
+                    <% if request.expires_at %>
+                      • Expires <%= time_ago_in_words(request.expires_at) %>
+                    <% end %>
+                  </p>
+                </div>
+
+                <% if request.message.present? %>
+                  <div class="collaboration-request-message">
+                    <p><%= simple_format(request.message) %></p>
+                  </div>
+                <% end %>
+
+                <% if request.can_be_responded_to? %>
+                  <div class="collaboration-request-actions">
+                    <%= button_to "Accept", collaboration_request_path(request), 
+                        method: :patch, 
+                        params: { action_type: 'accept' },
+                        class: "crayons-btn crayons-btn--success crayons-btn--s",
+                        data: { confirm: "Accept this collaboration request?" } %>
+                    <%= button_to "Decline", collaboration_request_path(request), 
+                        method: :patch, 
+                        params: { action_type: 'reject' },
+                        class: "crayons-btn crayons-btn--danger crayons-btn--s",
+                        data: { confirm: "Decline this collaboration request?" } %>
+                  </div>
+                <% end %>
+              </div>
+              <hr class="crayons-separator">
+            <% end %>
+          </div>
+        <% else %>
+          <div class="crayons-card">
+            <div class="crayons-card__content text-center">
+              <p class="color-base-60">No collaboration requests received yet.</p>
+            </div>
+          </div>
+        <% end %>
+      </div>
+
+      <div class="crayons-tabs__tabpanel hidden" data-tab-panel="sent">
+        <% if @sent_requests.any? %>
+          <div class="crayons-card">
+            <% @sent_requests.each do |request| %>
+              <div class="crayons-card__content collaboration-request-item" data-request-id="<%= request.id %>">
+                <div class="collaboration-request-header">
+                  <div class="collaboration-request-user">
+                    <%= link_to user_path(request.author), class: "crayons-link" do %>
+                      <%= image_tag request.author.profile_image_90, 
+                          alt: request.author.name, 
+                          class: "crayons-avatar crayons-avatar--s" %>
+                      <strong><%= request.author.name %></strong>
+                      <span class="color-base-60">@<%= request.author.username %></span>
+                    <% end %>
+                  </div>
+                  <div class="collaboration-request-status">
+                    <span class="crayons-indicator crayons-indicator--<%= request.status == 'pending' ? 'warning' : request.status == 'accepted' ? 'success' : 'critical' %>">
+                      <%= request.status.humanize %>
+                    </span>
+                  </div>
+                </div>
+
+                <div class="collaboration-request-article">
+                  <h3 class="crayons-subtitle">
+                    <%= link_to request.article.title, request.article.path, class: "crayons-link" %>
+                  </h3>
+                  <p class="color-base-60">
+                    Sent <%= time_ago_in_words(request.created_at) %> ago
+                    <% if request.expires_at %>
+                      • Expires <%= time_ago_in_words(request.expires_at) %>
+                    <% end %>
+                  </p>
+                </div>
+
+                <% if request.message.present? %>
+                  <div class="collaboration-request-message">
+                    <p><%= simple_format(request.message) %></p>
+                  </div>
+                <% end %>
+
+                <% if request.pending? && policy(request).destroy? %>
+                  <div class="collaboration-request-actions">
+                    <%= button_to "Cancel Request", collaboration_request_path(request), 
+                        method: :delete,
+                        class: "crayons-btn crayons-btn--danger crayons-btn--s",
+                        data: { confirm: "Cancel this collaboration request?" } %>
+                  </div>
+                <% end %>
+              </div>
+              <hr class="crayons-separator">
+            <% end %>
+          </div>
+        <% else %>
+          <div class="crayons-card">
+            <div class="crayons-card__content text-center">
+              <p class="color-base-60">No collaboration requests sent yet.</p>
+            </div>
+          </div>
+        <% end %>
+      </div>
+    </div>
+  </div>
+
+  <div class="crayons-layout__sidebar-right">
+    <div class="crayons-card">
+      <div class="crayons-card__header">
+        <h3 class="crayons-subtitle">About Collaboration Requests</h3>
+      </div>
+      <div class="crayons-card__content">
+        <p class="color-base-60">
+          Collaboration requests allow you to reach out to other authors to work together on articles.
+        </p>
+        <ul class="color-base-60">
+          <li>Requests expire after 30 days</li>
+          <li>Authors can accept or decline requests</li>
+          <li>You can only send one request per article</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+  // Tab switching functionality
+  document.addEventListener('DOMContentLoaded', function() {
+    const tabs = document.querySelectorAll('[data-tab]');
+    const panels = document.querySelectorAll('[data-tab-panel]');
+    
+    tabs.forEach(tab => {
+      tab.addEventListener('click', function() {
+        const targetPanel = this.dataset.tab;
+        
+        // Update tab states
+        tabs.forEach(t => {
+          t.classList.remove('crayons-tabs__item--current');
+          t.setAttribute('aria-selected', 'false');
+        });
+        this.classList.add('crayons-tabs__item--current');
+        this.setAttribute('aria-selected', 'true');
+        
+        // Update panel visibility
+        panels.forEach(panel => {
+          if (panel.dataset.tabPanel === targetPanel) {
+            panel.classList.remove('hidden');
+          } else {
+            panel.classList.add('hidden');
+          }
+        });
+      });
+    });
+  });
+</script>
+
+<style>
+  .collaboration-request-item {
+    padding: 1rem 0;
+  }
+  
+  .collaboration-request-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 0.5rem;
+  }
+  
+  .collaboration-request-user {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+  }
+  
+  .collaboration-request-article {
+    margin-bottom: 1rem;
+  }
+  
+  .collaboration-request-message {
+    background: var(--card-color-secondary);
+    padding: 1rem;
+    border-radius: var(--radius);
+    margin-bottom: 1rem;
+  }
+  
+  .collaboration-request-actions {
+    display: flex;
+    gap: 0.5rem;
+  }
+  
+  .hidden {
+    display: none;
+  }
+</style>

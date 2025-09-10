@@ -148,6 +148,7 @@ class Article < ApplicationRecord
   has_many :rating_votes, dependent: :destroy
   has_many :tag_adjustments
   has_many :context_notes, dependent: :delete_all
+  has_many :collaboration_requests, dependent: :destroy
   has_many :top_comments,
            lambda {
              where(comments: { score: 11.. }, ancestry: nil, hidden_by_commentable_user: false, deleted: false)
@@ -710,7 +711,7 @@ class Article < ApplicationRecord
 
   def body_url?
     body_url.present?  # Returns true if body_url is not nil or an empty string
-  end  
+  end
 
   def skip_indexing?
     # should the article be skipped indexed by crawlers?
@@ -752,7 +753,7 @@ class Article < ApplicationRecord
     result = content_renderer.process_article
     self.update_column(:processed_html, result.processed_html)
   end
-  
+
   def body_preview
     return unless type_of == "status"
 
@@ -766,7 +767,7 @@ class Article < ApplicationRecord
 
   def generate_context_notes
     tags.each do |tag|
-      next if !tag.respond_to?(:context_note_instructions) 
+      next if !tag.respond_to?(:context_note_instructions)
       next if tag.context_note_instructions.blank?
       next if context_notes.where(tag_id: tag.id).exists?
 
@@ -1206,7 +1207,7 @@ class Article < ApplicationRecord
   def create_conditional_autovomits
     return unless published
     return unless saved_change_to_body_markdown? || published_at > 1.minute.ago
-  
+
     Articles::HandleSpamWorker.perform_async(id)
   end
 

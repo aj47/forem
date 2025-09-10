@@ -3,6 +3,12 @@
 
     <%= render partial: "articles/multiple_reactions" if @article.published? %>
 
+    <% if @article.published? && @article.user != current_user %>
+      <div class="collaboration-request-wrapper">
+        <%= render partial: "collaboration_requests/request_button", locals: { article: @article } %>
+      </div>
+    <% end %>
+
     <div class="only-sidebar-menu-item">
       <div id="mod-actions-menu-btn-area" class="print-hidden trusted-visible-block align-center">
         <% if user_signed_in? %>
