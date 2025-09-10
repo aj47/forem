@@ -186,29 +186,34 @@ module Settings
         cache_key_with_subforem = subforem_id.present? ? "#{cache_key}-#{subforem_id}" : cache_key
 
         RequestStore[cache_key_with_subforem] ||= Rails.cache.fetch(cache_key_with_subforem, expires_in: 1.week) do
-          unless table_exists?
-            # If table doesn't exist yet, return an empty hash
-            {}
-          else
-            # If subforem_id is given, fetch both subforem-specific and global (nil) settings
-            # Ordering ensures subforem-specific appear first and set the var in the hash
-            query = if subforem_id
-                      unscoped
-                        .select(:var, :value, :subforem_id)
-                        .where(subforem_id: [subforem_id, nil])
-                        .order(Arel.sql("CASE WHEN subforem_id IS NULL THEN 1 ELSE 0 END"))
-                    else
-                      # No subforem_id means only global settings (subforem_id = nil)
-                      unscoped.select(:var, :value).where(subforem_id: nil)
-                    end
+          begin
+            unless table_exists?
+              # If table doesn't exist yet, return an empty hash
+              {}
+            else
+              # If subforem_id is given, fetch both subforem-specific and global (nil) settings
+              # Ordering ensures subforem-specific appear first and set the var in the hash
+              query = if subforem_id
+                        unscoped
+                          .select(:var, :value, :subforem_id)
+                          .where(subforem_id: [subforem_id, nil])
+                          .order(Arel.sql("CASE WHEN subforem_id IS NULL THEN 1 ELSE 0 END"))
+                      else
+                        # No subforem_id means only global settings (subforem_id = nil)
+                        unscoped.select(:var, :value).where(subforem_id: nil)
+                      end
 
-            result = {}
-            query.each do |record|
-              # The first time we set a var will be the subforem-specific row if it exists,
-              # else the global one will remain.
-              result[record.var] ||= record.value
+              result = {}
+              query.each do |record|
+                # The first time we set a var will be the subforem-specific row if it exists,
+                # else the global one will remain.
+                result[record.var] ||= record.value
+              end
+              result.with_indifferent_access
             end
-            result.with_indifferent_access
+          rescue ActiveRecord::StatementInvalid, PG::UndefinedColumn, PG::UndefinedTable
+            # Return empty hash if there are database schema issues during setup
+            {}
           end
         end
       end
